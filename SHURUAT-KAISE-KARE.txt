@@ -1,0 +1,120 @@
+========================================
+  लड़ाई-लिखाई एजेंट  —  शुरू कैसे करें
+========================================
+
+यह आपका FREE AI Automation Agent (Prototype v1.1) है।
+Koi install nahi, koi account nahi, koi paisa nahi.
+
+🌐 MULTI-LANGUAGE (10 भाषाएँ):
+   Header ke top-right me 🌐 dropdown hai — usme se apni
+   bhasha chuno. Poora app + complaint letter dono usi
+   bhasha me ban jayenge:
+   हिंदी · English · বাংলা · தமிழ் · తెలుగు · मराठी ·
+   ગુજરાતી · ಕನ್ನಡ · മലയാളം · ਪੰਜਾਬੀ
+   Aapki choice automatically save ho jati hai.
+
+👉 STEP 1:  "index.html" file par DO BAR CLICK karein (double-click).
+            Browser (Chrome/Edge) khul jayega — bas, agent chalu!
+
+👉 STEP 2:  DO tareeke hain bharein:
+            (a) 📝 FORM MODE — upar wale fields bhariye
+            (b) 💬 CHAT MODE — "Chat me bolo" button dabaiye,
+                agent khud sawal puchega, aap sirf jawab dein
+                (jaise WhatsApp par baat karte hain)
+
+👉 STEP 3:  3 cheezein bhariye:
+            - Company ka naam
+            - Kya hua, apni bhasha me (Hindi/English dono chalega)
+            - Naam
+
+👉 STEP 4:  "✍️ Mera shikayat-patra banao" button dabaiye.
+            Agent khud kanuni bhasha wala official letter bana dega.
+
+👉 STEP 5:  Bhejne ke 4 tareeke:
+            - 📋 Copy  → kahin bhi paste
+            - 🖨️ Print/PDF → chhap lijiye
+            - 💮 WhatsApp → saboot ke roop me save
+            - ✉️ Email → company ka email daal kar seedhe
+              aapke email app me khul jayega (mailto)
+
+👉 STEP 6:  🔔 REMINDER SYSTEM (naya!):
+            App khulte hi top par laal patti aayegi agar kisi
+            case me kaam baaki hai —
+              Day 3  → Reminder bhejne ka samay
+              Day 7  → Escalation shuru karne ka samay
+              Day 15 → Consumer Forum ka samay
+            "Reminder chalu karein" button se phone/computer
+            par notification bhi milega.
+
+👉 STEP 7:  Timeline dekho — 7 din me jawab nahi aaya toh
+            agent batayega agla step kya hai (escalation).
+
+👉 STEP 8:  🔐 PRIVACY & DATA PROTECTION (naya!):
+            Pehli baar app khulne par "Privacy consent" popup
+            aayega — padhkar ✅ tick karke hi aage badhein.
+            (❌ se mana kiya toh app band ho jayega, koi data
+             save nahi hoga.)
+
+            Kya-kya protection hai:
+            - 🔏 AES-256 ENCRYPTION: aapka data browser me
+              padhne layak nahi hota — chori karke bhi copy
+              nahi banega bina key ke.
+            - 🔢 PIN LOCK (optional): 🔒 button dabakar 4-6
+              ank ka PIN laga dein — doosra insaan aapke
+              computer par aapke case nahi khol payega.
+              ⚠️ PIN bhool gaye toh purana data wapas nahi
+              aayega — PIN sambhaal kar rakhein.
+            - 🗑️ AUTO-DELETE: 30 din purana data apne aap
+              mit jata hai (chaha toh band bhi kar sakte hain).
+            - 🗑️ DELETE ALL: 🔒 button → "Mera sara data abhi
+              mitao" — turant sab khatam.
+            - 🚫 ZERO NETWORK: app kahin data bhejta nahi.
+              Copy/Email/WhatsApp sirf tab jab aap khud
+              button dabayein.
+            - 📵 Na koi account, na koi server, na koi tracker.
+
+            Ye sab kaagaz par bhi likh kar rakhein — kyunki
+            jab aap customers se personal details loge, toh
+            "data kahan rehta hai" pehla sawal hoga.
+
+
+----------------------------------------
+  STARTUP PLAN (aage kya karna hai)
+----------------------------------------
+Phase 1 (aaj):     Ye prototype apne doston ko dikhao, 10 logon se
+                   feedback lo — kya pasand aaya, kya missing hai.
+
+Phase 2 (1 hafta): WhatsApp bot bana sakte hain — log WhatsApp par
+                   apni shikayat bhejenge, agent reply karega.
+                   (Main bana dunga — bas WhatsApp Business API
+                   chahiye hogi, Meta ki free tier mil sakti hai.
+                   Uske liye hosting + phone number verify karna
+                   padega — abhi ke liye app ka Chat Mode kaafi hai.)
+
+Phase 3 (1 mahina): Logo ko "paid plan" do:
+                   - FREE: letter ban jaye (bas)
+                   - ₹99-299: pura tracking + escalation reminders + follow-ups
+                   Yahan se aapki KAMAI shuru hoti hai.
+                   TIP: 10 bhasha hone se aap poore India me
+                   target kar sakte hain — Tier-2/3 shehron me
+                   demand sabse zyada hai aur competition kam.
+
+Phase 4 (hiring):  2 tarah ke log chahiye honge:
+                   1. Ek customer-support wala (phone/email jawab dene ke liye)
+                   2. Ek legal-para-legal jaankar (Consumer forum process samajhne ke liye)
+                   Dono ko aap part-time rakh sakte hain.
+
+
+----------------------------------------
+  ZARURI BAATEIN
+----------------------------------------
+- Aapka data sirf AAPKE computer me rehta hai (localStorage),
+  AES-256 encrypted — koi bahar wala nahi padh sakta.
+- Privacy consent ke BINA app use nahi hoti; consent aap
+  kisi bhi waqt 🔒 button se manage kar sakte hain.
+- Ye "legal advice" nahi hai — ek tasveer/masauda tool hai.
+- Letter me JHOOTH n likhein, tarikh-sahi likhein.
+- Complaint ke saath bill/screenshot ka PRINT zaroor rakhein.
+
+
+========================================

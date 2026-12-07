@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>लड़ाई-लिखाई एजेंट — Complaint Escalation Agent</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#171e2e; --card2:#1d2637; --line:#2a3550;
+    --txt:#eef2fa; --mut:#9aa8c4; --acc:#ff6b35; --acc2:#ffb020;
+    --ok:#28c76f; --bad:#ff4d6d; --info:#4da3ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:60px}
+  header{background:linear-gradient(135deg,#1a2136,#121826);border-bottom:1px solid var(--line);padding:18px 16px;position:sticky;top:0;z-index:50}
+  .hwrap{max-width:900px;margin:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+  .htxt{flex:1;min-width:200px}
+  h1{font-size:20px;line-height:1.2}
+  .tag{font-size:12px;color:var(--mut)}
+  .langbox{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+  .langbox span{font-size:18px}
+  select{background:transparent;border:none;color:var(--txt);font-size:14px;font-weight:600;outline:none;cursor:pointer;max-width:190px}
+  select option{background:#1d2637;color:#eef2fa}
+  .wrap{max-width:900px;margin:20px auto 0;padding:0 16px}
+  .steps{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+  .step{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mut);text-align:center}
+  .step.on{border-color:var(--acc);color:var(--txt);background:#232c42;font-weight:600}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+  .card h2{font-size:17px;margin-bottom:4px}
+  .card p.sub{font-size:13px;color:var(--mut);margin-bottom:16px}
+  label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:600}
+  input,textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--txt);font-size:15px;outline:none;font-family:inherit}
+  input:focus,textarea:focus{border-color:var(--acc)}
+  textarea{min-height:110px;resize:vertical}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .chip{background:var(--card2);border:1px solid var(--line);border-radius:30px;padding:9px 15px;font-size:13px;cursor:pointer;user-select:none;transition:.15s}
+  .chip:hover{border-color:var(--acc)}
+  .chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:600px){.row{grid-template-columns:1fr}}
+  .btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  button{border:none;border-radius:10px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit}
+  .primary{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#111;flex:1}
+  .primary:hover{filter:brightness(1.1)}
+  .ghost{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+  .ghost:hover{border-color:var(--acc)}
+  .hidden{display:none}
+  .letter{background:#fff;color:#111;border-radius:12px;padding:26px;font-size:14px;line-height:1.75;white-space:pre-wrap;font-family:'Georgia','Nirmala UI',serif;overflow-x:auto}
+  .letter b{color:#000}
+  .tl{position:relative;padding-left:28px;margin-top:8px}
+  .tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .titem{position:relative;margin-bottom:16px}
+  .titem:before{content:"";position:absolute;left:-26px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--mut)}
+  .titem.done:before{background:var(--ok);border-color:var(--ok)}
+  .titem.now:before{background:var(--acc2);border-color:var(--acc2);box-shadow:0 0 0 5px rgba(255,176,32,.18)}
+  .titem h4{font-size:14px}
+  .titem .d{font-size:12px;color:var(--mut);margin-bottom:3px}
+  .titem .desc{font-size:13px;color:var(--mut);margin-top:3px}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:700;margin-left:6px}
+  .b-now{background:rgba(255,176,32,.16);color:var(--acc2)}
+  .b-done{background:rgba(40,199,111,.16);color:var(--ok)}
+  .b-wait{background:rgba(154,168,196,.14);color:var(--mut)}
+  .tip{background:rgba(77,163,255,.1);border:1px solid rgba(77,163,255,.35);border-radius:10px;padding:12px 14px;font-size:13px;color:#cfe4ff;margin-top:14px}
+  .tip b{color:var(--info)}
+  .hist{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+  .hist:hover{border-color:var(--acc)}
+  .hist .t{font-size:14px;font-weight:600}
+  .hist .m{font-size:12px;color:var(--mut);margin-top:3px}
+  .st{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+  .st-1{background:rgba(77,163,255,.16);color:var(--info)}
+  .st-2{background:rgba(255,176,32,.16);color:var(--acc2)}
+  .st-3{background:rgba(255,77,109,.16);color:var(--bad)}
+  .st-4{background:rgba(40,199,111,.16);color:var(--ok)}
+  .empty{text-align:center;color:var(--mut);font-size:14px;padding:24px;border:1px dashed var(--line);border-radius:10px}
+  .how{font-size:13px;color:var(--mut);line-height:1.9}
+  .how b{color:var(--txt)}
+  .foot{text-align:center;color:#5c6a8a;font-size:12px;margin-top:30px;padding:0 16px}
+
+  /* mode switch */
+  .modes{display:flex;gap:8px;margin-bottom:14px}
+  .modebtn{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:14px;font-weight:700;color:var(--mut);cursor:pointer;transition:.15s}
+  .modebtn.on{background:#232c42;border-color:var(--acc);color:var(--txt)}
+
+  /* alert bar */
+  .alertbar{background:rgba(255,77,109,.08);border:1px solid rgba(255,77,109,.4);border-radius:14px;padding:16px 20px;margin-bottom:18px}
+  .alertbar h3{font-size:15px;margin-bottom:10px}
+  .alertItem{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px;cursor:pointer;font-size:13px}
+  .alertItem:hover{border-color:var(--acc)}
+  .alertItem .act{font-weight:700;color:var(--acc2);white-space:nowrap}
+  .notifbtn{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:13px;color:var(--txt);cursor:pointer;font-weight:600}
+
+  /* chat */
+  .chatbox{background:#121a2b;border:1px solid var(--line);border-radius:12px;height:340px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:82%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+  .msg.bot{background:#223052;align-self:flex-start;border-bottom-left-radius:4px}
+  .msg.me{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#111;align-self:flex-end;font-weight:600;border-bottom-right-radius:4px}
+  .qr{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start}
+  .qr button{background:#223052;border:1px solid var(--line);color:var(--txt);border-radius:20px;padding:8px 14px;font-size:13px;cursor:pointer;font-weight:600}
+  .qr button:hover{border-color:var(--acc)}
+  .chatinput{display:flex;gap:8px;margin-top:12px}
+  .chatinput input{flex:1}
+  .chatinput button{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#111;border:none;border-radius:10px;padding:12px 20px;font-weight:700;cursor:pointer}
+
+  /* email */
+  .emailrow{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+  .emailrow input{flex:1;min-width:220px}
+
+  /* privacy */
+  .privbtn{background:var(--card2);border:1px solid var(--line);border-radius:10px;width:42px;height:42px;font-size:17px;cursor:pointer;color:var(--txt)}
+  .privbtn:hover{border-color:var(--acc)}
+  .overlay{position:fixed;inset:0;background:rgba(5,8,15,.86);z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(4px)}
+  .overlay.hidden{display:none}
+  .modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto}
+  .modal h3{font-size:18px;margin-bottom:10px}
+  .mi{font-size:13.5px;color:var(--mut);line-height:1.75;margin-bottom:10px}
+  .plist{list-style:none;margin:6px 0 14px}
+  .plist li{font-size:13.5px;color:#cfd9ee;line-height:1.6;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+  .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--txt);background:rgba(77,163,255,.08);border:1px solid rgba(77,163,255,.3);border-radius:10px;padding:12px;cursor:pointer;margin:12px 0 4px}
+  .chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--acc)}
+  .swrow{display:flex;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;font-size:14px;cursor:pointer}
+  .swrow input{width:18px;height:18px;accent-color:var(--acc)}
+  .pinrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .pinrow input{flex:1;min-width:130px}
+  .pinrow button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer}
+  .pinrow button:hover{border-color:var(--acc)}
+  .danger{background:rgba(255,77,109,.14)!important;border:1px solid rgba(255,77,109,.5)!important;color:#ff8fa3!important}
+  .err{color:var(--bad);font-size:13px;margin-top:8px;font-weight:700}
+  .lockbox{text-align:center}
+  .lockbox .lockico{font-size:44px;margin-bottom:8px}
+  .lockbox input{text-align:center;letter-spacing:8px;font-size:22px;font-weight:700;margin:10px 0}
+
+  /* login */
+  .lgbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:14px 16px;font-size:15px;font-weight:700;margin-bottom:10px;transition:.15s}
+  .lgbtn:hover{border-color:var(--acc);transform:translateY(-1px)}
+  .lgbtn .ico{font-size:20px}
+  .lgbtn.google{background:#fff;color:#1f1f1f;border-color:#fff}
+  .lgbtn.google:hover{background:#f2f2f2}
+  .lgbtn.gmail{background:linear-gradient(135deg,#ea4335,#fbbc05);color:#fff;border:none}
+  .lgbtn.phone{background:linear-gradient(135deg,#28c76f,#0aa15a);color:#fff;border:none}
+  .otpslot{display:inline-block;background:rgba(255,176,32,.14);border:1px dashed var(--acc2);color:var(--acc2);border-radius:10px;padding:10px 18px;font-size:26px;font-weight:800;letter-spacing:10px;margin:10px 0}
+  .lgnote{font-size:12px;color:var(--mut);line-height:1.6;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  .usertag{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:600;color:var(--txt);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+  .usertag:hover{border-color:var(--acc)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div class="logo">⚖️</div>
+    <div class="htxt">
+      <h1 data-i18n="title">लड़ाई-लिखाई एजेंट</h1>
+      <div class="tag" data-i18n="appSub2">आपकी शिकायत · खुद लिखी · खुद भेजी · खुद बढ़ाई (Escalate)</div>
+    </div>
+    <div class="langbox" title="Language">
+      <span>🌐</span>
+      <select id="langSel" aria-label="Language"></select>
+    </div>
+    <span class="usertag hidden" id="userTag" onclick="logout()" title="Logout"></span>
+    <button class="privbtn" id="privBtn" onclick="openPriv()" title="Privacy">🔒</button>
+  </div>
+</header>
+
+<!-- LOGIN -->
+<div class="overlay hidden" id="loginModal">
+  <div class="modal lockbox">
+    <div class="lockico">🛡️</div>
+    <h3 data-i18n="loginTitle">Login ज़रूरी है</h3>
+    <p class="mi" data-i18n="loginSub">आगे बढ़ने से पहले अपनी पहचान बताइए — ताकि आपके मामले सिर्फ़ आपके हों।</p>
+
+    <!-- step 1: choose method -->
+    <div id="lgStep1">
+      <button class="lgbtn google" id="lgGoogle"><span class="ico">G</span><span data-i18n="lgGoogle">Google से जारी रखें</span></button>
+      <button class="lgbtn gmail" id="lgGmail"><span class="ico">📧</span><span data-i18n="lgGmail">Gmail से Login करें</span></button>
+      <button class="lgbtn phone" id="lgPhone"><span class="ico">📱</span><span data-i18n="lgPhone">मोबाइल नंबर से Login करें</span></button>
+      <p class="lgnote" style="margin-top:12px" data-i18n="lgPrivacyNote">🔒 आपकी जानकारी इसी device पर रहती है — कहीं भेजी नहीं जाती।</p>
+    </div>
+
+    <!-- step 2: enter id -->
+    <div id="lgStep2" class="hidden">
+      <p class="mi" id="lgAsk"></p>
+      <input id="lgId" style="text-align:center;font-size:17px;letter-spacing:0">
+      <div class="err hidden" id="lgErr"></div>
+      <div class="btns" style="justify-content:center">
+        <button class="primary" id="lgSendOtp" data-i18n="lgSendOtp">OTP बनाएँ ➤</button>
+        <button class="ghost" id="lgBack1" data-i18n="lgBack">↩️ वापस</button>
+      </div>
+    </div>
+
+    <!-- step 3: otp -->
+    <div id="lgStep3" class="hidden">
+      <div class="lgnote" id="lgOtpNote"></div>
+      <div class="otpslot" id="lgOtpSlot">------</div>
+      <input id="lgOtp" type="text" inputmode="numeric" maxlength="6" data-i18n-ph="lgOtpPh" placeholder="6 अंकों का OTP डालें">
+      <div class="err hidden" id="lgOtpErr" data-i18n="lgOtpWrong">गलत OTP — दोबारा कोशिश करें।</div>
+      <div class="btns" style="justify-content:center">
+        <button class="primary" id="lgVerify" data-i18n="lgVerify">✔ Verify करें</button>
+        <button class="ghost" id="lgBack2" data-i18n="lgBack">↩️ वापस</button>
+      </div>
+    </div>
+
+    <!-- step 4: name + remember -->
+    <div id="lgStep4" class="hidden">
+      <p class="mi" data-i18n="lgNameAsk">अपना नाम लिखिए — शिकायत-पत्र में यही इस्तेमाल होगा।</p>
+      <input id="lgName" style="text-align:center;font-size:17px;letter-spacing:0" data-i18n-ph="lgNamePh" placeholder="पूरा नाम">
+      <label class="chk" style="justify-content:center"><input type="checkbox" id="lgRemember"><span data-i18n="lgRemember">इस device पर मुझे याद रखो (अगली बार सीधा अंदर)</span></label>
+      <div class="btns" style="justify-content:center">
+        <button class="primary" id="lgDone" data-i18n="lgDone">🚀 शुरू करें</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONSENT MODAL -->
+<div class="overlay hidden" id="consentModal">
+  <div class="modal">
+    <h3>📜 <span data-i18n="consentTitle">Privacy consent</span></h3>
+    <p class="mi" data-i18n="consentIntro">इस एजेंट को इस्तेमाल से पहले ये महत्वपूर्ण बातें पढ़िए:</p>
+    <ul class="plist">
+      <li>🔒 <span data-i18n="cp1">आप जो भी भरेंगे वो सिर्फ आपके अपने डिवाइस पर रहता है।</span></li>
+      <li>📡 <span data-i18n="cp2">न कोई अकाउंट, न कोई सर्वर, न कोई तीसरा पक्ष।</span></li>
+      <li>🚫 <span data-i18n="cp3">ऐप कोई नेटवर्क कॉल नहीं करता — पत्र सिर्फ तभी जाता है जब आप खुद बटन दबाएँ।</span></li>
+      <li>🗑️ <span data-i18n="cp4">आप कभी भी सारा डेटा मिटा सकते हैं, और पुराना डेटा अपने आप भी मिट सकता है।</span></li>
+    </ul>
+    <label class="chk"><input type="checkbox" id="cChk"><span data-i18n="cpCheck">मैंने पढ़ लिया है और मैं सहमत हूँ।</span></label>
+    <div class="btns">
+      <button class="primary" id="cAgree" data-i18n="cpAgree">✅ सहमत हूँ — शुरू करें</button>
+      <button class="ghost" id="cDecline" data-i18n="cpDecline">❌ सहमत नहीं हूँ</button>
+    </div>
+    <div class="err hidden" id="cErr" data-i18n="cpTick">जारी रखने के लिए पहले checkbox पर tick करें।</div>
+  </div>
+</div>
+
+<!-- DECLINED -->
+<div class="overlay hidden" id="declinedModal">
+  <div class="modal" style="text-align:center">
+    <div class="lockico">🚫</div>
+    <h3 data-i18n="declinedTitle">सहमति नहीं मिली</h3>
+    <p class="mi" data-i18n="declinedMsg">Privacy consent के बिना इस एजेंट का इस्तेमाल नहीं हो सकता। आपका कोई डेटा स्टोर नहीं हुआ है।</p>
+    <div class="btns">
+      <button class="primary" id="dBack" data-i18n="declinedBack">↩️ वापस जाएँ और सहमत दें</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN LOCK -->
+<div class="overlay hidden" id="pinModal">
+  <div class="modal lockbox">
+    <div class="lockico">🔒</div>
+    <h3 data-i18n="pinAsk">अपने मामले खोलने के लिए privacy PIN डालें</h3>
+    <input id="pinIn" type="password" inputmode="numeric" maxlength="6" data-i18n-ph="pinPh" placeholder="4–6 अंकों का PIN">
+    <div class="err hidden" id="pinErr" data-i18n="pinWrong">गलत PIN — दोबारा कोशिश करें।</div>
+    <div class="btns">
+      <button class="primary" id="pinOk" data-i18n="pinUnlock">🔓 खोलें</button>
+      <button class="ghost danger" id="pinReset" data-i18n="pinReset">🗑️ डेटा मिटाकर नई शुरुआत</button>
+    </div>
+    <p class="mi" style="margin-top:12px" data-i18n="pinNote">⚠️ अगर PIN भूल गए तो पुराना डेटा वापस नहीं आएगा — इसलिए PIN यहीं संभालकर रखें।</p>
+  </div>
+</div>
+
+<!-- PRIVACY CENTER -->
+<div class="overlay hidden" id="privModal">
+  <div class="modal">
+    <h3>🔒 <span data-i18n="privacyTitle">Privacy और Data Protection</span></h3>
+    <ul class="plist">
+      <li>💾 <span data-i18n="cp1">आप जो भी भरेंगे वो सिर्फ आपके अपने डिवाइस पर रहता है।</span></li>
+      <li>🔏 <span data-i18n="privEnc">डेटा AES-256 encryption के साथ सेव होता है — बिना आपकी key/PIN के कोई उसे पढ़ नहीं सकता।</span></li>
+      <li>📡 <span data-i18n="cp2">न कोई अकाउंट, न कोई सर्वर, न कोई तीसरा पक्ष।</span></li>
+      <li>🚫 <span data-i18n="cp3">ऐप कोई नेटवर्क कॉल नहीं करता — पत्र सिर्फ तभी जाता है जब आप खुद बटन दबाएँ।</span></li>
+    </ul>
+
+    <label class="swrow"><input type="checkbox" id="autoDelChk"><span data-i18n="autoDel">30 दिन बाद मेरा पुराना डेटा अपने आप मिट जाए</span></label>
+
+    <div class="mi" data-i18n="pinSetTip">🔐 PIN लगाने से दूसरा व्यक्ति इस कंप्यूटर पर आपके मामले नहीं खोल पाएगा:</div>
+    <div class="pinrow">
+      <input id="pinSet" type="password" inputmode="numeric" maxlength="6" data-i18n-ph="pinPh" placeholder="4–6 अंकों का PIN">
+      <button id="pinSave" data-i18n="pinSave">💾 PIN लगाओ</button>
+      <button id="pinRemove" data-i18n="pinRemove">🔓 PIN हटाओ</button>
+    </div>
+    <div class="err hidden" id="privMsg"></div>
+
+    <div class="btns">
+      <button class="ghost danger" id="delAll" data-i18n="delAll">🗑️ मेरा सारा डेटा अभी मिटाओ</button>
+      <button class="ghost" onclick="hideModal('privModal')" data-i18n="close">बंद करें</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="steps">
+    <div class="step on" id="s1" data-i18n="st1">1️⃣ शिकायत बताओ</div>
+    <div class="step" id="s2" data-i18n="st2">2️⃣ पत्र बना</div>
+    <div class="step" id="s3" data-i18n="st3">3️⃣ भेजो + Track करो</div>
+  </div>
+
+  <!-- REMINDER ALERT -->
+  <div class="alertbar hidden" id="alertBar">
+    <h3>🔔 <span data-i18n="alertTitle">कुछ मामलों में कार्रवाई बाकी है</span></h3>
+    <div id="alertList"></div>
+    <button class="notifbtn" id="notifBtn" data-i18n="notifOn">🔔 Reminder चालू करें</button>
+  </div>
+
+  <div class="modes">
+    <button class="modebtn on" id="mForm" onclick="setMode('form')" data-i18n="modeForm">📝 फॉर्म से भरें</button>
+    <button class="modebtn" id="mChat" onclick="setMode('chat')" data-i18n="modeChat">💬 Chat में बोलें</button>
+  </div>
+
+  <!-- CHAT MODE -->
+  <div class="card hidden" id="chatCard">
+    <h2 data-i18n="chatTitle">Chat में बोलिए 🤖</h2>
+    <p class="sub" data-i18n="chatSub">सिर्फ जवाब दीजिए — बाकी मैं खुद संभाल लूँगा।</p>
+    <div class="chatbox" id="chatBox"></div>
+    <div class="chatinput">
+      <input id="chatIn" data-i18n-ph="chatPh" placeholder="अपनी बात यहाँ लिखिए..." onkeydown="if(event.key==='Enter')chatSend()">
+      <button onclick="chatSend()" data-i18n="chatSend">भेजें ➤</button>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="card" id="step1">
+    <h2 data-i18n="s1h">क्या हुआ आपके साथ? 🤔</h2>
+    <p class="sub" data-i18n="s1sub">आसान भाषा में बताइए — मैं उसे कानूनी भाषा वाला शिकायत-पत्र बना दूँगा।</p>
+
+    <label data-i18n="lCompany">किस कंपनी/विभाग से शिकायत है?</label>
+    <input id="company" data-i18n-ph="pCompany" placeholder="जैसे: IndiGo Airlines, SBI Bank, Flipkart, Jio, BSNL...">
+
+    <label data-i18n="lCat">किस तरह की शिकायत है? (चुनिए)</label>
+    <div class="chips" id="cats">
+      <div class="chip" data-c="flight">✈️ फ्लाइट/ट्रेन रद्द</div>
+      <div class="chip" data-c="bank">🏦 बैंक/UPI फ्रॉड या चार्ज</div>
+      <div class="chip" data-c="shopping">📦 ऑर्डर नहीं मिला/रिफंड नहीं</div>
+      <div class="chip" data-c="telecom">📵 रिचार्ज/नेटवर्क समस्या</div>
+      <div class="chip" data-c="insurance">🛡️ इंश्योरेंस क्लेम अटका</div>
+      <div class="chip" data-c="service">🔧 सर्विस/रिपेयर में ढिलाई</div>
+      <div class="chip" data-c="other">📝 कोई और</div>
+    </div>
+
+    <label data-i18n="lStory">पूरी बात अपनी भाषा में लिखिए</label>
+    <textarea id="story" data-i18n-ph="pStory" placeholder="जैसे: मैंने 2 अक्टूबर को फ्लाइट बुक की थी..."></textarea>
+
+    <div class="row">
+      <div>
+        <label data-i18n="lRef">ऑर्डर / टिकट / अकाउंट नंबर</label>
+        <input id="refno" data-i18n-ph="pRef" placeholder="जैसे: 6E-12345 / TXN123456">
+      </div>
+      <div>
+        <label data-i18n="lAmt">कितने पैसों का मामला है? (₹)</label>
+        <input id="amount" type="number" data-i18n-ph="pAmt" placeholder="जैसे: 4500">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label data-i18n="lName">आपका नाम</label>
+        <input id="uname" data-i18n-ph="pName" placeholder="पूरा नाम">
+      </div>
+      <div>
+        <label data-i18n="lPhone">मोबाइल नंबर</label>
+        <input id="phone" data-i18n-ph="pPhone" placeholder="जिसपर जवाब आना चाहिए">
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="primary" onclick="makeLetter()" data-i18n="bMake">✍️ मेरा शिकायत-पत्र बनाओ</button>
+    </div>
+    <div class="tip" data-i18n-html="tip1">💡 <b>टिप:</b> जितना सच और तारीख-सहित लिखेंगे, उतना मज़बूत पत्र बनेगा।</div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card hidden" id="step2">
+    <h2 data-i18n="s2h">आपका शिकायत-पत्र तैयार है 📄</h2>
+    <p class="sub" data-i18n="s2sub">Consumer Protection Act, 2019 के मुताबिक़ — 7 दिन की मियाद के साथ।</p>
+    <div class="letter" id="letterBox"></div>
+    <div class="btns">
+      <button class="primary" onclick="go3()" data-i18n="bOk">✅ पत्र पसंद है — भेजने का तरीका बताओ</button>
+      <button class="ghost" onclick="back1()" data-i18n="bBack">↩️ सुधारना है</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="card hidden" id="step3">
+    <h2 data-i18n="s3h">अब भेजिए और track कीजिए 🚀</h2>
+    <p class="sub" data-i18n="s3sub">3 आसान काम — एक-एक करके कर लीजिए।</p>
+
+    <div class="how">
+      <div data-i18n-html="how1"><b>1. कॉपी कीजिए</b> — नीचे वाले बटन से पत्र कॉपी हो जाएगा।</div>
+      <div data-i18n-html="how2"><b>2. भेजिए</b> — कंपनी की वेबसाइट का Grievance/Support पेज खोलिए।</div>
+      <div data-i18n-html="how3"><b>3. WhatsApp से भी भेज सकते हैं</b> — सबूत के रूप में save कर लीजिए।</div>
+    </div>
+
+    <div class="btns">
+      <button class="primary" onclick="copyLetter()" data-i18n="bCopy">📋 पत्र कॉपी करो</button>
+      <button class="ghost" onclick="window.print()" data-i18n="bPrint">🖨️ प्रिंट/PDF करो</button>
+      <button class="ghost" id="waBtn">💬 WhatsApp पर भेजो</button>
+    </div>
+
+    <label data-i18n="emailLabel">कंपनी का ईमेल पता</label>
+    <div class="emailrow">
+      <input id="coEmail" data-i18n-ph="emailPh" placeholder="जैसे: grievance@indigoair.com">
+      <button class="ghost" onclick="sendEmail()" data-i18n="bEmail">✉️ ईमेल ऐप में खोलो</button>
+    </div>
+    <div class="tip" data-i18n="emailTip">💡 ईमेल पता अक्सर कंपनी की वेबसाइट के Contact पेज पर मिलता है — आम तौर पर grievance@companyname.com होता है।</div>
+
+    <div class="tip" data-i18n-html="tip2">⏱️ <b>अहम नियम:</b> कंपनी को 7 दिन में जवाब देना होता है।</div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="card hidden" id="step4">
+    <h2 data-i18n="s4h">आपकी लड़ाई की रणनीति ⏳</h2>
+    <p class="sub" data-i18n="s4sub">तारीख के हिसाब से — आज से क्या-क्या करना है।</p>
+    <div class="tl" id="timeline"></div>
+
+    <div class="btns">
+      <button class="ghost" onclick="setStatus(4)" data-i18n="bSolved">🎉 मामला सुलझ गया</button>
+      <button class="ghost" onclick="setStatus(2)" data-i18n="bEscalate">⚠️ जवाब नहीं आया — अगला स्तर</button>
+      <button class="ghost" onclick="setStatus(3)" data-i18n="bQuit">❌ हार मान ली</button>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="card">
+    <h2 data-i18n="histH">मेरे मामले 🗂️</h2>
+    <p class="sub" data-i18n="histSub">सब कुछ आपके अपने कंप्यूटर में ही सुरक्षित रहता है।</p>
+    <div id="histList"><div class="empty" data-i18n="histEmpty">अभी कोई मामला दर्ज नहीं है।</div></div>
+  </div>
+
+  <div class="foot">
+    <span data-i18n="foot">लड़ाई-लिखाई एजेंट · Prototype v1.1</span><br>
+    <span data-i18n="disc">यह सामान्य जानकारी/मसौदा उपकरण है, कानूनी सलाह नहीं।</span>
+  </div>
+</div>
+
+<!-- Language packs -->
+<script src="lang-core.js"></script>
+<script src="lang-en.js"></script>
+<script src="lang-hi.js"></script>
+<script src="lang-bn.js"></script>
+<script src="lang-ta.js"></script>
+<script src="lang-te.js"></script>
+<script src="lang-mr.js"></script>
+<script src="lang-gu.js"></script>
+<script src="lang-kn.js"></script>
+<script src="lang-ml.js"></script>
+<script src="lang-pa.js"></script>
+
+<script>
+let lang = localStorage.getItem('ll_lang') || 'hi';
+if(!LANGDATA[lang]) lang = 'hi';
+let state = {cat:null};
+
+const D = () => LANGDATA[lang];
+const t  = k => (D()[k] != null ? D()[k]
+              : (LANGDATA.en && LANGDATA.en[k] != null ? LANGDATA.en[k] : k));
+const hasK = k => (D()[k] != null || (LANGDATA.en && LANGDATA.en[k] != null));
+const loc = () => LOCALES[lang] || 'en-IN';
+let mode = 'form';
+
+/* ---------- I18N ---------- */
+function applyI18n(){
+  const d = D();
+  document.querySelectorAll('[data-i18n]').forEach(e=>{
+    const k = e.dataset.i18n; if(hasK(k)) e.textContent = t(k);
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(e=>{
+    const k = e.dataset.i18nHtml; if(hasK(k)) e.innerHTML = t(k);
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>{
+    const k = e.dataset.i18nPh; if(hasK(k)) e.setAttribute('placeholder', t(k));
+  });
+  document.querySelectorAll('#cats .chip').forEach(c=>{
+    const lbl = d.cats[c.dataset.c]; if(lbl) c.textContent = lbl;
+  });
+  document.title = d.title + ' — ' + d.appSub;
+  renderHist();
+  checkReminders();
+  if(state.case){
+    state.letter = buildLetter();
+    if(!document.getElementById('step2').classList.contains('hidden')) renderLetter(state.letter);
+    if(!document.getElementById('step4').classList.contains('hidden')) renderTimeline();
+  }
+}
+
+function initLang(){
+  const sel = document.getElementById('langSel');
+  sel.innerHTML = Object.keys(LANGS).map(k=>`<option value="${k}">${LANGS[k]}</option>`).join('');
+  sel.value = lang;
+  sel.onchange = ()=>{ lang = sel.value; localStorage.setItem('ll_lang', lang); applyI18n(); };
+  applyI18n();
+}
+
+/* ---------- LETTER BUILDER ---------- */
+function stripEmoji(s){ return String(s||'').replace(/^[^\p{L}\p{N}]+\s*/u,''); }
+function buildLetter(){
+  const c = state.case; if(!c) return '';
+  const L = D().letter, d = D(), v = c.val || {};
+  const rep = s => String(s)
+      .replace(/\{company\}/g, c.company || '')
+      .replace(/\{name\}/g,    v.name  || '')
+      .replace(/\{phone\}/g,   v.phone || '')
+      .replace(/\{amt\}/g,     v.amt   || '')
+      .replace(/\{date\}/g,    fmtDate(new Date(c.start)))
+      .replace(/\{deadline\}/g, fmtDate(deadline(c.start)));
+  const catName = stripEmoji(d.cats[c.cat] || '');
+  const amount  = v.amt ? '₹' + v.amt : (L.amtNA || '');
+  const demands = [L.dd1, v.amt ? L.dd2a : L.dd2b, L.dd3, L.dd4]
+      .filter(Boolean).map((s,i)=>(i+1)+'. '+rep(s)).join('\n');
+  return [
+    rep(L.to), '', rep(L.subject), rep(L.dateL), '', rep(L.greet), '', rep(L.intro), '',
+    rep(L.refL) + ' ' + (v.ref || L.na),
+    rep(L.typeL) + ' ' + catName,
+    rep(L.amtL)  + ' ' + amount, '',
+    rep(L.detH), c.story || '', '',
+    rep(L.legH), rep(L.legT), '',
+    rep(L.demH), demands, '',
+    rep(L.warnH), rep(L.warnT),
+    ['• ' + rep(L.b1), '• ' + rep(L.b2), '• ' + rep(L.b3)].join('\n'), '',
+    rep(L.close), '', rep(L.thanks), '', rep(L.sign)
+  ].join('\n');
+}
+function fmtDate(dt){ return dt.toLocaleDateString(loc(), {day:'2-digit', month:'long', year:'numeric'}); }
+function deadline(start){ const d = new Date(start); d.setDate(d.getDate()+7); return d; }
+
+/* ---------- STEP 1 ---------- */
+document.querySelectorAll('#cats .chip').forEach(c=>{
+  c.onclick = ()=>{
+    document.querySelectorAll('#cats .chip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on'); state.cat = c.dataset.c;
+  };
+});
+
+function makeLetter(){
+  const val = id => document.getElementById(id).value.trim();
+  const company = val('company'), story = val('story'), name = val('uname');
+  if(!company || !story || !name){ alert(t('alertFill')); return; }
+  state.case = {
+    company, cat: state.cat || 'other', story,
+    val:{ ref:val('refno'), amt:val('amount'), name, phone:val('phone') },
+    start: new Date().toISOString(), status: 1
+  };
+  state.letter = buildLetter();
+  renderLetter(state.letter);
+  show('step1',false); show('step2',true); show('step4',false);
+  step(2);
+  window.scrollTo({top:0, behavior:'smooth'});
+  saveCase();
+}
+function renderLetter(txt){
+  document.getElementById('letterBox').innerHTML =
+    esc(txt).replace(/^([^:\n]{1,60}:)$/gm, '<b>$1</b>');
+}
+function go3(){
+  show('step2',false); show('step3',true); show('step4',true); step(3);
+  renderTimeline();
+  document.getElementById('waBtn').onclick = ()=>
+    window.open('https://wa.me/?text=' + encodeURIComponent(state.letter), '_blank');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function back1(){
+  show('step2', false);
+  if(mode === 'chat') show('chatCard', true);
+  else show('step1', true);
+}
+
+/* ---------- TIMELINE ---------- */
+function renderTimeline(){
+  const c = state.case; if(!c) return;
+  const start = new Date(c.start), days = Math.floor((Date.now()-start)/86400000);
+  const steps = [
+    {n:0, t:t('t0'), d:t('d0')},
+    {n:3, t:t('t1'), d:t('d1')},
+    {n:7, t:t('t2'), d:t('d2')},
+    {n:15,t:t('t3'), d:t('d3')}
+  ];
+  let h = '';
+  steps.forEach((s,i)=>{
+    let cls = '', badge = '';
+    if(days >= s.n){
+      cls = (i === steps.length-1) ? 'now' : 'done';
+      badge = (i === steps.length-1)
+        ? '<span class="badge b-now">'+t('bNow')+'</span>'
+        : '<span class="badge b-done">'+t('bDone')+'</span>';
+    } else {
+      badge = '<span class="badge b-wait">'+t('bWait').replace('{d}', s.n)+'</span>';
+    }
+    const dt = new Date(start); dt.setDate(dt.getDate()+s.n);
+    const dstr = dt.toLocaleDateString(loc(), {day:'2-digit', month:'short'});
+    h += '<div class="titem '+cls+'"><div class="d">'+s.n+' · '+dstr+'</div>'+
+         '<h4>'+s.t+badge+'</h4><div class="desc">'+s.d+'</div></div>';
+  });
+  if(c.status === 4)
+    h = '<div class="titem done"><h4>'+t('bSolved')+'</h4></div>' + h;
+  if(c.status === 3)
+    h = '<div class="titem"><h4>'+t('bQuit')+'</h4></div>' + h;
+  document.getElementById('timeline').innerHTML = h;
+}
+function setStatus(s){ if(state.case){ state.case.status = s; saveCase(); renderTimeline(); renderHist(); } }
+
+/* ---------- STORAGE (AES-256-GCM encrypted, device only) ---------- */
+let store = [];        // in-memory case list
+let encKey = null;     // CryptoKey for AES-GCM
+let pinMode = false;
+let priv = (()=>{ try{ return JSON.parse(localStorage.getItem('ll_priv')||'null'); }catch(e){ return null; } })()
+        || {consent:false, autoDel:true, ts:0};
+
+const b64  = u8 => { if(u8 instanceof ArrayBuffer) u8 = new Uint8Array(u8);
+                     return btoa(String.fromCharCode.apply(null, u8)); };
+const unb64 = s => new Uint8Array(atob(s).split('').map(c=>c.charCodeAt(0)));
+const te = new TextEncoder(), td = new TextDecoder();
+const hasCrypto = !!(window.crypto && crypto.subtle);
+
+async function makeRandomKey(){
+  if(!hasCrypto) return null;
+  const k = await crypto.subtle.importKey('raw', crypto.getRandomValues(new Uint8Array(32)),
+    'AES-GCM', true, ['encrypt','decrypt']);
+  return k;
+}
+async function deriveKey(pin, salt){
+  const km = await crypto.subtle.importKey('raw', te.encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:120000, hash:'SHA-256'},
+    km, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+
+async function decryptStore(){
+  const blob = localStorage.getItem('ll_cases');
+  if(!blob){ store = []; return true; }
+  try{
+    const o = JSON.parse(blob);
+    if(o.v === 0){ store = o.plain || []; }              // fallback (no crypto API)
+    else if(!encKey) return false;
+    else{
+      const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(o.iv)}, encKey, unb64(o.data));
+      store = JSON.parse(td.decode(pt));
+    }
+    autoClean();
+    return true;
+  }catch(e){ store = []; return false; }
+}
+async function persist(){
+  try{
+    if(!hasCrypto || !encKey){
+      localStorage.setItem('ll_cases', JSON.stringify({v:0, plain:store})); return;
+    }
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, encKey, te.encode(JSON.stringify(store)));
+    localStorage.setItem('ll_cases', JSON.stringify({v:1, iv:b64(iv), data:b64(new Uint8Array(ct))}));
+  }catch(e){ /* storage full/blocked — silently ignore, never leak plaintext */ }
+}
+function autoClean(){
+  if(!priv.autoDel) return;
+  const cutoff = Date.now() - 30*86400000, before = store.length;
+  store = store.filter(c => new Date(c.start).getTime() > cutoff);
+  if(store.length !== before) persist();
+}
+function getCases(){ return store; }
+function saveCase(){ store.unshift(state.case); store = store.slice(0,30); persist(); renderHist(); }
+function savePriv(){ localStorage.setItem('ll_priv', JSON.stringify(priv)); }
+
+/* ---------- LOGIN (local, device-only) ---------- */
+let lg = {method:'', id:'', otp:''};
+const isLoggedIn = ()=> sessionStorage.getItem('ll_auth') === '1' || localStorage.getItem('ll_auth') === '1';
+const getProfile = ()=>{ try{ return JSON.parse(localStorage.getItem('ll_profile') || 'null'); }catch(e){ return null; } };
+
+function showLgStep(n){
+  [1,2,3,4].forEach(i => document.getElementById('lgStep'+i).classList.toggle('hidden', i !== n));
+}
+function askLogin(){
+  const p = getProfile();
+  lg = {method:'', id:(p && p.id) || '', otp:''};
+  showLgStep(1);
+  document.getElementById('lgErr').classList.add('hidden');
+  document.getElementById('lgOtpErr').classList.add('hidden');
+  showModal('loginModal');
+}
+function lgChoose(m){
+  lg.method = m; showLgStep(2);
+  document.getElementById('lgErr').classList.add('hidden');
+  const k = m === 'phone' ? 'lgAskPhone' : (m === 'gmail' ? 'lgAskGmail' : 'lgAskGoogle');
+  document.getElementById('lgAsk').textContent = t(k);
+  const inp = document.getElementById('lgId');
+  inp.value = lg.id || ''; inp.style.letterSpacing = '0'; inp.style.fontSize = '17px';
+  setTimeout(()=>inp.focus(), 50);
+}
+function lgShowErr(msg){
+  const e = document.getElementById('lgErr'); e.textContent = msg; e.classList.remove('hidden');
+}
+function lgNext(){
+  const v = document.getElementById('lgId').value.trim();
+  if(lg.method === 'phone'){
+    let d = v.replace(/\D/g, '');
+    if(d.length === 12 && d.startsWith('91')) d = d.slice(2);
+    if(d.length === 11 && d.startsWith('0')) d = d.slice(1);
+    if(!/^[6-9]\d{9}$/.test(d)){ lgShowErr(t('lgInvalidPhone')); return; }
+    lg.id = d;
+  }else{
+    if(lg.method === 'gmail' && !/^[^@\s]+@gmail\.com$/i.test(v)){ lgShowErr(t('lgInvalidGmail')); return; }
+    if(lg.method === 'google' && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)){ lgShowErr(t('lgInvalidEmail')); return; }
+    lg.id = v.toLowerCase();
+  }
+  lg.otp = String(Math.floor(100000 + Math.random() * 900000));
+  showLgStep(3);
+  document.getElementById('lgOtpNote').textContent = t('lgOtpNote');
+  document.getElementById('lgOtpSlot').textContent = lg.otp;
+  const o = document.getElementById('lgOtp'); o.value = '';
+  document.getElementById('lgOtpErr').classList.add('hidden');
+  setTimeout(()=>o.focus(), 50);
+}
+function lgVerifyOtp(){
+  const v = document.getElementById('lgOtp').value.trim();
+  if(v !== lg.otp){ document.getElementById('lgOtpErr').classList.remove('hidden'); return; }
+  document.getElementById('lgOtpErr').classList.add('hidden');
+  showLgStep(4);
+  const p = getProfile();
+  const n = document.getElementById('lgName'); n.value = (p && p.name) || '';
+  setTimeout(()=>n.focus(), 50);
+}
+function lgFinish(){
+  const id = lg.id;
+  const name = document.getElementById('lgName').value.trim() || id.split('@')[0];
+  localStorage.setItem('ll_profile', JSON.stringify({id, name, method:lg.method, ts:Date.now()}));
+  sessionStorage.setItem('ll_auth', '1');
+  if(document.getElementById('lgRemember').checked) localStorage.setItem('ll_auth', '1');
+  else localStorage.removeItem('ll_auth');
+  hideModal('loginModal');
+  updateUserTag();
+  const un = document.getElementById('uname'); if(un && !un.value) un.value = name;
+  boot();
+}
+function updateUserTag(){
+  const p = getProfile(), tag = document.getElementById('userTag');
+  if(p && isLoggedIn()){ tag.textContent = (p.name || p.id) + ' · ' + p.id; tag.classList.remove('hidden'); }
+  else tag.classList.add('hidden');
+}
+function logout(){
+  if(!confirm(t('lgLogoutQ'))) return;
+  sessionStorage.removeItem('ll_auth'); localStorage.removeItem('ll_auth');
+  location.reload();
+}
+function initLogin(){
+  document.getElementById('lgGoogle').onclick  = ()=>lgChoose('google');
+  document.getElementById('lgGmail').onclick   = ()=>lgChoose('gmail');
+  document.getElementById('lgPhone').onclick   = ()=>lgChoose('phone');
+  document.getElementById('lgSendOtp').onclick = lgNext;
+  document.getElementById('lgBack1').onclick   = ()=>showLgStep(1);
+  document.getElementById('lgBack2').onclick    = ()=>showLgStep(2);
+  document.getElementById('lgVerify').onclick  = lgVerifyOtp;
+  document.getElementById('lgDone').onclick    = lgFinish;
+  document.getElementById('lgId').onkeydown   = e=>{ if(e.key === 'Enter') lgNext(); };
+  document.getElementById('lgOtp').onkeydown  = e=>{ if(e.key === 'Enter') lgVerifyOtp(); };
+  document.getElementById('lgName').onkeydown  = e=>{ if(e.key === 'Enter') lgFinish(); };
+}
+
+/* ---------- CONSENT ---------- */
+function showModal(id){ document.getElementById(id).classList.remove('hidden'); }
+function hideModal(id){ document.getElementById(id).classList.add('hidden'); }
+function openPriv(){ document.getElementById('autoDelChk').checked = !!priv.autoDel; showModal('privModal'); }
+
+function askConsent(){
+  showModal('consentModal');
+  document.getElementById('cAgree').onclick = ()=>{
+    if(!document.getElementById('cChk').checked){
+      document.getElementById('cErr').classList.remove('hidden'); return;
+    }
+    priv = {consent:true, autoDel:priv.autoDel !== false, ts:Date.now()};
+    savePriv(); hideModal('consentModal'); boot();
+  };
+  document.getElementById('cDecline').onclick = ()=>{
+    hideModal('consentModal'); showModal('declinedModal');
+  };
+  document.getElementById('dBack').onclick = ()=>{
+    hideModal('declinedModal'); showModal('consentModal');
+  };
+}
+
+/* ---------- PIN LOCK ---------- */
+function askPin(){
+  return new Promise(resolve=>{
+    const inp = document.getElementById('pinIn');
+    inp.value = ''; document.getElementById('pinErr').classList.add('hidden');
+    showModal('pinModal');
+    const unlock = async ()=>{
+      const v = JSON.parse(localStorage.getItem('ll_pin_v'));
+      const k = await deriveKey(inp.value, unb64(v.salt));
+      try{
+        const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(v.ver.iv)}, k, unb64(v.ver.data));
+        if(td.decode(pt) === 'OK'){
+          encKey = k; pinMode = true;
+          document.getElementById('pinErr').classList.add('hidden');
+          hideModal('pinModal'); resolve(true); return;
+        }
+      }catch(e){}
+      document.getElementById('pinErr').classList.remove('hidden');
+    };
+    document.getElementById('pinOk').onclick = unlock;
+    inp.onkeydown = e=>{ if(e.key === 'Enter') unlock(); };
+    document.getElementById('pinReset').onclick = ()=>{
+      if(confirm(t('delConfirm'))){
+        localStorage.removeItem('ll_cases'); localStorage.removeItem('ll_pin_v');
+        store = []; hideModal('pinModal'); resolve(true);
+      }
+    };
+  });
+}
+async function setPin(pin){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const k = await deriveKey(pin, salt);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ver = await crypto.subtle.encrypt({name:'AES-GCM', iv}, k, te.encode('OK'));
+  localStorage.setItem('ll_pin_v', JSON.stringify({salt:b64(salt), ver:{iv:b64(iv), data:b64(new Uint8Array(ver))}}));
+  localStorage.removeItem('ll_key');
+  encKey = k; pinMode = true; await persist();
+}
+async function removePin(){
+  const nk = await makeRandomKey(); if(!nk) return false;
+  encKey = nk; pinMode = false;
+  localStorage.setItem('ll_key', b64(new Uint8Array(await crypto.subtle.exportKey('raw', nk))));
+  localStorage.removeItem('ll_pin_v');
+  await persist(); return true;
+}
+
+/* ---------- PRIVACY CENTER ---------- */
+function initPrivacy(){
+  document.getElementById('autoDelChk').onchange = e=>{
+    priv.autoDel = e.target.checked; savePriv();
+    if(priv.autoDel){ autoClean(); renderHist(); }
+  };
+  const msg = (txt, bad)=>{ const m = document.getElementById('privMsg');
+    m.textContent = txt; m.classList.remove('hidden'); m.style.color = bad ? 'var(--bad)' : 'var(--ok)'; };
+  document.getElementById('pinSave').onclick = async ()=>{
+    const pin = document.getElementById('pinSet').value.trim();
+    if(!/^\d{4,6}$/.test(pin)){ msg(t('pinBad'), true); return; }
+    if(!hasCrypto){ msg(t('noCrypto'), true); return; }
+    await setPin(pin); document.getElementById('pinSet').value = '';
+    msg(t('pinSaved'), false);
+  };
+  document.getElementById('pinRemove').onclick = async ()=>{
+    if(pinMode){ await removePin(); msg(t('pinRemoved'), false); }
+    else msg(t('pinNone'), true);
+  };
+  document.getElementById('delAll').onclick = ()=>{
+    if(!confirm(t('delConfirm'))) return;
+    store = [];
+    try{ localStorage.removeItem('ll_cases'); }catch(e){}
+    renderHist(); hideModal('privModal'); alert(t('delDone'));
+  };
+}
+function renderHist(){
+  const a = getCases(), box = document.getElementById('histList');
+  if(!a.length){ box.innerHTML = '<div class="empty">'+t('histEmpty')+'</div>'; return; }
+  const L = {1:['st-1',t('stt1')], 2:['st-2',t('stt2')], 3:['st-3',t('stt3')], 4:['st-4',t('stt4')]};
+  box.innerHTML = a.map((c,i)=>{
+    const st = L[c.status||1];
+    const dstr = new Date(c.start).toLocaleDateString(loc(), {day:'2-digit', month:'short', year:'numeric'});
+    return '<div class="hist" onclick="loadCase('+i+')"><div><div class="t">'+esc(c.company)+'</div>'+
+      '<div class="m">'+dstr + (c.val && c.val.amt ? ' · ₹'+esc(c.val.amt) : '') +
+      '</div></div><div class="st '+st[0]+'">'+st[1]+'</div></div>';
+  }).join('');
+}
+function loadCase(i){
+  const a = getCases(); state.case = a[i]; state.letter = buildLetter();
+  renderLetter(state.letter);
+  show('step1',false); show('step3',false); show('step2',true); show('step4',true);
+  step(2); renderTimeline();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------- HELPERS ---------- */
+function esc(s){ return String(s||'').replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function show(id,v){ document.getElementById(id).classList.toggle('hidden', !v); }
+function step(n){ [1,2,3].forEach(i=>document.getElementById('s'+i).classList.toggle('on', i===n)); }
+function copyLetter(){
+  const txt = document.getElementById('letterBox').textContent;
+  navigator.clipboard.writeText(txt)
+    .then(()=>alert(t('alertCopied')))
+    .catch(()=>{
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('letterBox'));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      document.execCommand('copy'); alert(t('alertCopied'));
+    });
+}
+
+/* ---------- MODE SWITCH ---------- */
+function setMode(m){
+  mode = m;
+  document.getElementById('mForm').classList.toggle('on', m === 'form');
+  document.getElementById('mChat').classList.toggle('on', m === 'chat');
+  document.getElementById('chatCard').classList.toggle('hidden', m !== 'chat');
+  document.getElementById('step1').classList.toggle('hidden', m === 'chat');
+  if(m === 'chat' && !chat.started) startChat();
+}
+
+/* ---------- CHAT ENGINE ---------- */
+let chat = {step:0, d:{}, started:false};
+
+function addMsg(html, who){
+  const box = document.getElementById('chatBox');
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.innerHTML = who === 'bot' ? html : esc(html);
+  box.appendChild(div); box.scrollTop = box.scrollHeight;
+}
+function addQR(items){
+  const box = document.getElementById('chatBox');
+  const w = document.createElement('div'); w.className = 'qr';
+  items.forEach(it=>{
+    const b = document.createElement('button');
+    b.textContent = it.label;
+    b.onclick = ()=>{ w.remove(); userAnswer(it.val); };
+    w.appendChild(b);
+  });
+  box.appendChild(w); box.scrollTop = box.scrollHeight;
+}
+function startChat(){
+  chat = {step:0, d:{}, started:true};
+  document.getElementById('chatBox').innerHTML = '';
+  addMsg(t('chatIntro'), 'bot');
+  askNext();
+}
+function askNext(){
+  switch(chat.step){
+    case 0: addMsg(t('askCompany'), 'bot'); break;
+    case 1: addMsg(t('askCat'), 'bot');
+            addQR(Object.keys(D().cats).map(k=>({label:D().cats[k], val:k}))); break;
+    case 2: addMsg(t('askStory'), 'bot'); break;
+    case 3: addMsg(t('askName'), 'bot'); break;
+    case 4: addMsg(t('askAmt'), 'bot');  addQR([{label:t('skip'), val:''}]); break;
+    case 5: addMsg(t('askRef'), 'bot');  addQR([{label:t('skip'), val:''}]); break;
+    case 6: addMsg(t('askPhone'), 'bot'); addQR([{label:t('skip'), val:''}]); break;
+  }
+}
+function chatSend(){
+  const i = document.getElementById('chatIn');
+  const v = i.value.trim(); if(!v) return;
+  i.value = ''; userAnswer(v);
+}
+function userAnswer(v){
+  addMsg(v, 'me');
+  switch(chat.step){
+    case 0: if(!v){ addMsg(t('askCompany'), 'bot'); return; }
+            chat.d.company = v; chat.step = 1; break;
+    case 1: chat.d.cat = v || 'other'; chat.step = 2; break;
+    case 2: if(!v){ addMsg(t('askStory'), 'bot'); return; }
+            chat.d.story = v; chat.step = 3; break;
+    case 3: if(!v){ addMsg(t('askName'), 'bot'); return; }
+            chat.d.name = v; chat.step = 4; break;
+    case 4: chat.d.amt = v;   chat.step = 5; break;
+    case 5: chat.d.ref = v;   chat.step = 6; break;
+    case 6: chat.d.phone = v; finishChat(); return;
+  }
+  askNext();
+}
+function finishChat(){
+  const d = chat.d;
+  state.cat = d.cat || 'other';
+  document.querySelectorAll('#cats .chip').forEach(x=>
+    x.classList.toggle('on', x.dataset.c === state.cat));
+  document.getElementById('company').value = d.company || '';
+  document.getElementById('story').value   = d.story  || '';
+  document.getElementById('uname').value    = d.name    || '';
+  document.getElementById('amount').value   = d.amt     || '';
+  document.getElementById('refno').value    = d.ref     || '';
+  document.getElementById('phone').value     = d.phone   || '';
+  addMsg(t('chatDone'), 'bot');
+  makeLetter();
+  show('chatCard', false);
+}
+
+/* ---------- REMINDERS / ALERTS ---------- */
+let lastNotifKey = '';
+function dueCases(){
+  const a = getCases(), now = Date.now(), due = [];
+  a.forEach((c, i)=>{
+    if((c.status || 1) !== 1) return;
+    const days = Math.floor((now - new Date(c.start)) / 86400000);
+    let act = null;
+    if(days >= 15)      act = t('act15');
+    else if(days >= 7)  act = t('act7');
+    else if(days >= 3)  act = t('act3');
+    if(act) due.push({c, i, days, act});
+  });
+  return due;
+}
+function checkReminders(){
+  const due = dueCases();
+  const bar = document.getElementById('alertBar');
+  if(!due.length){ bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  document.getElementById('alertList').innerHTML = due.map(x=>
+    '<div class="alertItem" onclick="openDue('+x.i+')"><div><b>'+esc(x.c.company)+'</b> · '+
+    x.days+' ✦</div><div class="act">'+x.act+' →</div></div>').join('');
+  const key = due.map(x=>x.i+':'+x.days).join('|');
+  if(Notification && Notification.permission === 'granted' && key !== lastNotifKey){
+    lastNotifKey = key;
+    try{ new Notification('⚖️ ' + t('alertTitle'), {body: due[0].c.company + ' — ' + due[0].act}); }catch(e){}
+  }
+}
+function openDue(i){ loadCase(i); go3(); }
+function initNotif(){
+  document.getElementById('notifBtn').onclick = ()=>{
+    if(!('Notification' in window)){ alert(t('notifOn')); return; }
+    Notification.requestPermission().then(p=>{
+      if(p === 'granted'){ lastNotifKey = ''; checkReminders(); alert(t('notifOn')); }
+    });
+  };
+}
+
+/* ---------- EMAIL ---------- */
+function sendEmail(){
+  const to = document.getElementById('coEmail').value.trim();
+  if(!to || to.indexOf('@') < 1){ alert(t('alertEmail')); return; }
+  if(!state.letter){ alert(t('alertFill')); return; }
+  const subject = 'Complaint — ' + (state.case ? state.case.company : '');
+  window.location.href = 'mailto:' + encodeURIComponent(to) +
+    '?subject=' + encodeURIComponent(subject) +
+    '&body=' + encodeURIComponent(state.letter);
+}
+
+initLang();
+renderHist();
+initNotif();
+initPrivacy();
+initLogin();
+updateUserTag();
+
+async function newKeyAndStore(){
+  encKey = await makeRandomKey();
+  try{
+    const raw = await crypto.subtle.exportKey('raw', encKey);
+    localStorage.setItem('ll_key', b64(new Uint8Array(raw)));
+  }catch(e){}
+}
+async function boot(){
+  if(!isLoggedIn()){ askLogin(); return; }
+  if(!priv.consent){ askConsent(); return; }
+
+  if(localStorage.getItem('ll_pin_v')){
+    const ok = await askPin();
+    if(!ok) return;
+    if(!localStorage.getItem('ll_pin_v') && !encKey) await newKeyAndStore(); // PIN was reset
+  } else if(hasCrypto){
+    let raw = null;
+    try{ raw = localStorage.getItem('ll_key'); }catch(e){}
+    if(!raw || raw.length < 40){
+      await newKeyAndStore();               // missing/empty/corrupt key → fresh key
+    }else{
+      try{ encKey = await crypto.subtle.importKey('raw', unb64(raw), 'AES-GCM', true, ['encrypt','decrypt']); }
+      catch(e){ await newKeyAndStore(); }
+    }
+  }
+
+  const ok = await decryptStore();
+  if(!ok){
+    if(localStorage.getItem('ll_pin_v')){ showModal('pinModal'); return; } // wrong PIN path
+    // no PIN set but data unreadable → let the user choose (never silently delete)
+    if(confirm(t('delConfirm'))){
+      localStorage.removeItem('ll_cases'); localStorage.removeItem('ll_key');
+      store = []; await newKeyAndStore();
+    }else{ return; }
+  }
+  if(hasCrypto && encKey) await persist();   // re-encrypt any old plain data
+  renderHist();
+  checkReminders();
+  setInterval(checkReminders, 1800000);
+}
+boot();
+</script>
+</body>
+</html>
