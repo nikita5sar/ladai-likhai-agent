@@ -153,6 +153,9 @@ hi: {
   lgNamePh:"पूरा नाम",
   lgRemember:"इस device पर मुझे याद रखो (अगली बार सीधा अंदर)",
   lgDone:"🚀 शुरू करें",
-  lgLogoutQ:"Logout करें? अगली बार फिर से login करना पड़ेगा।"
+  lgLogoutQ:"Logout करें? अगली बार फिर से login करना पड़ेगा।",
+  bizCall:"फ़ोन",
+  bizSend:"हाँ, भेज दो",
+  bizReask:"कृपया सिर्फ कंपनी का नाम लिखें (जैसे: Flipkart, SBI, IndiGo) — आपकी कहानी सेव हो गई है।"
 }
 });

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>लड़ाई-लिखाई एजेंट — Complaint Escalation Agent</title>
+<title>Ladai-Likhai Agent — Complaint Escalation Agent</title>
 <style>
   :root{
     --bg:#0f1420; --card:#171e2e; --card2:#1d2637; --line:#2a3550;
@@ -325,6 +325,7 @@
 
     <label data-i18n="lCompany">किस कंपनी/विभाग से शिकायत है?</label>
     <input id="company" data-i18n-ph="pCompany" placeholder="जैसे: IndiGo Airlines, SBI Bank, Flipkart, Jio, BSNL...">
+    <div class="chips hidden" id="bizSug"></div>
 
     <label data-i18n="lCat">किस तरह की शिकायत है? (चुनिए)</label>
     <div class="chips" id="cats">
@@ -403,6 +404,8 @@
     </div>
     <div class="tip" data-i18n="emailTip">💡 ईमेल पता अक्सर कंपनी की वेबसाइट के Contact पेज पर मिलता है — आम तौर पर grievance@companyname.com होता है।</div>
 
+    <div class="tip hidden" id="bizSug2"></div>
+
     <div class="tip" data-i18n-html="tip2">⏱️ <b>अहम नियम:</b> कंपनी को 7 दिन में जवाब देना होता है।</div>
   </div>
 
@@ -446,8 +449,8 @@
 <script src="lang-pa.js"></script>
 
 <script>
-let lang = localStorage.getItem('ll_lang') || 'hi';
-if(!LANGDATA[lang]) lang = 'hi';
+let lang = localStorage.getItem('ll_lang') || 'en';
+if(!LANGDATA[lang]) lang = 'en';
 let state = {cat:null};
 
 const D = () => LANGDATA[lang];
@@ -523,6 +526,7 @@ function fmtDate(dt){ return dt.toLocaleDateString(loc(), {day:'2-digit', month:
 function deadline(start){ const d = new Date(start); d.setDate(d.getDate()+7); return d; }
 
 /* ---------- STEP 1 ---------- */
+document.getElementById('company').addEventListener('input', onCompanyInput);
 document.querySelectorAll('#cats .chip').forEach(c=>{
   c.onclick = ()=>{
     document.querySelectorAll('#cats .chip').forEach(x=>x.classList.remove('on'));
@@ -553,6 +557,7 @@ function renderLetter(txt){
 function go3(){
   show('step2',false); show('step3',true); show('step4',true); step(3);
   renderTimeline();
+  suggestBizEmail();
   document.getElementById('waBtn').onclick = ()=>
     window.open('https://wa.me/?text=' + encodeURIComponent(state.letter), '_blank');
   window.scrollTo({top:0, behavior:'smooth'});
@@ -890,6 +895,76 @@ function setMode(m){
   if(m === 'chat' && !chat.started) startChat();
 }
 
+/* ---------- BUSINESS DIRECTORY (verified official contacts) ---------- */
+const BUSINESS_DB = [
+  {n:'Flipkart',        a:['flipkart','flipkart.com'],        e:'grievance.officer@flipkart.com',      p:'1800-202-9898'},
+  {n:'Amazon',         a:['amazon','amazon.in','amazon.com'], e:'grievance-officer@amazon.com',        p:'1800-3000-9009'},
+  {n:'Myntra',         a:['myntra'],                          e:'customergrievance@myntra.com',        p:''},
+  {n:'Snapdeal',       a:['snapdeal'],                        e:'grievanceofficer@snapdeal.com',       p:''},
+  {n:'Swiggy',         a:['swiggy'],                          e:'support@swiggy.in',                   p:'080-68474666'},
+  {n:'Zomato',         a:['zomato'],                          e:'legal@zomato.com',                    p:'040-68664646'},
+  {n:'IRCTC',          a:['irctc','indian railway','railway','train ticket'], e:'care@irctc.co.in',   p:'14646'},
+  {n:'IndiGo Airlines',a:['indigo','goindigo','interglige'],  e:'customer.experience@goindigo.in',     p:'0124-6173838'},
+  {n:'Air India',      a:['air india','airindia'],            e:'nodalofficer@airindia.com',           p:''},
+  {n:'Airtel',         a:['airtel','bharti airtel'],          e:'121@Airtel.com',                      p:'121'},
+  {n:'Jio',            a:['jio','reliance jio','jiofiber'],   e:'care@jio.com',                        p:'1800-889-9999'},
+  {n:'BSNL',           a:['bsnl','bharat sanchar'],           e:'care-mobile@bsnl.co.in',              p:'1800-180-1503'},
+  {n:'SBI',            a:['sbi','state bank of india'],       e:'customercare@sbi.co.in',              p:'1800-112-211'},
+  {n:'HDFC Bank',      a:['hdfc'],                            e:'support@hdfcbank.com',                p:'1800-202-6161'},
+  {n:'ICICI Bank',     a:['icici'],                           e:'customer.care@icicibank.com',         p:'1800-1080'},
+  {n:'Axis Bank',      a:['axis bank','axisbank'],            e:'customercare@axisbank.com',           p:'1800-419-0505'},
+  {n:'Paytm',          a:['paytm','one97'],                   e:'care@paytm.com',                      p:'0120-4456360'},
+  {n:'MakeMyTrip',     a:['makemytrip','mmt','goibibo'],      e:'grievanceofficer@makemytrip.com',     p:'0124-4628747'},
+  {n:'Ola Cabs',       a:['ola','olacabs'],                   e:'support@olacabs.com',                 p:''},
+  {n:'Uber',           a:['uber'],                            e:'',                                    p:'+91-80-4685-2525'},
+  {n:'Vodafone Idea',  a:['vodafone','vodafoneidea','idea vi',' vi '], e:'',                          p:'198'},
+  {n:'TRAI',           a:['trai'],                            e:'daca@trai.gov.in',                    p:'1901'}
+];
+function findBiz(txt){
+  const s = String(txt||'').toLowerCase();
+  if(!s.trim()) return null;
+  let best = null, bestLen = 0;
+  for(const b of BUSINESS_DB){
+    for(const al of b.a){
+      const re = new RegExp('(^|[^a-z0-9])' + al.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '([^a-z0-9]|$)');
+      if(re.test(s) && al.length > bestLen){ best = b; bestLen = al.length; }
+    }
+  }
+  return best;
+}
+function bizLine(b){
+  let h = '🎯 <b>' + esc(b.n) + '</b> — ' + esc(b.e || (b.p ? t('bizCall') + ' ' + esc(b.p) : ''));
+  if(b.e && b.p) h += ' · 📞 ' + esc(b.p);
+  return h;
+}
+function onCompanyInput(){
+  const box = document.getElementById('bizSug');
+  const b = findBiz(document.getElementById('company').value);
+  if(!b){ box.classList.add('hidden'); box.innerHTML = ''; return; }
+  box.classList.remove('hidden');
+  box.innerHTML = '<div class="chip on" style="cursor:default">' + bizLine(b) + '</div>';
+  if(b.e && !document.getElementById('coEmail').value.trim())
+    document.getElementById('coEmail').value = b.e;
+}
+function suggestBizEmail(){
+  const box = document.getElementById('bizSug2');
+  const co = (state.case && state.case.company) || document.getElementById('company').value;
+  const b = findBiz(co);
+  if(!b){ box.classList.add('hidden'); box.innerHTML = ''; return; }
+  const em = document.getElementById('coEmail');
+  if(b.e && !em.value.trim()) em.value = b.e;
+  box.classList.remove('hidden');
+  box.innerHTML = bizLine(b) + '<br>';
+  if(b.e){
+    const btn = document.createElement('button');
+    btn.className = 'primary';
+    btn.style.marginTop = '8px';
+    btn.textContent = '✅ ' + t('bizSend');
+    btn.onclick = ()=> sendEmail();
+    box.appendChild(btn);
+  }
+}
+
 /* ---------- CHAT ENGINE ---------- */
 let chat = {step:0, d:{}, started:false};
 
@@ -938,8 +1013,18 @@ function userAnswer(v){
   addMsg(v, 'me');
   switch(chat.step){
     case 0: if(!v){ addMsg(t('askCompany'), 'bot'); return; }
+            var bz = findBiz(v);
+            if(bz){ chat.d.company = bz.n; chat.d.biz = bz; chat.step = 1; break; }
+            if(!chat.d.story && (v.trim().length > 45 ||
+               /(mera|meri|nahi|wapas|refund|order|problem|issue|complain|shikayat|फिर|नहीं|वापस|समस्या|परेशान|शिकायत|मिला|मिली)/i.test(v))){
+              chat.d.story = v;
+              addMsg(t('bizReask'), 'bot');
+              return;
+            }
             chat.d.company = v; chat.step = 1; break;
-    case 1: chat.d.cat = v || 'other'; chat.step = 2; break;
+    case 1: chat.d.cat = v || 'other';
+            if(chat.d.story){ chat.step = 3; addMsg(t('askName'), 'bot'); return; }
+            chat.step = 2; break;
     case 2: if(!v){ addMsg(t('askStory'), 'bot'); return; }
             chat.d.story = v; chat.step = 3; break;
     case 3: if(!v){ addMsg(t('askName'), 'bot'); return; }

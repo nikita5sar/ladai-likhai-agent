@@ -153,6 +153,9 @@ en: {
   lgNamePh:"Full name",
   lgRemember:"Remember me on this device (straight inside next time)",
   lgDone:"🚀 Start",
-  lgLogoutQ:"Log out? You will have to sign in again next time."
+  lgLogoutQ:"Log out? You will have to sign in again next time.",
+  bizCall:"Call",
+  bizSend:"Yes, send it",
+  bizReask:"Please write just the company name (e.g. Flipkart, SBI, IndiGo) — your story is saved."
 }
 });
