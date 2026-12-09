@@ -937,14 +937,18 @@ function bizLine(b){
   if(b.e && b.p) h += ' · 📞 ' + esc(b.p);
   return h;
 }
+function isAutoEmail(v){
+  v = String(v||'').trim().toLowerCase();
+  return !!v && BUSINESS_DB.some(x => x.e && x.e.toLowerCase() === v);
+}
 function onCompanyInput(){
   const box = document.getElementById('bizSug');
   const b = findBiz(document.getElementById('company').value);
+  const em = document.getElementById('coEmail');
   if(!b){ box.classList.add('hidden'); box.innerHTML = ''; return; }
   box.classList.remove('hidden');
   box.innerHTML = '<div class="chip on" style="cursor:default">' + bizLine(b) + '</div>';
-  if(b.e && !document.getElementById('coEmail').value.trim())
-    document.getElementById('coEmail').value = b.e;
+  if(b.e && (!em.value.trim() || isAutoEmail(em.value))) em.value = b.e;
 }
 function suggestBizEmail(){
   const box = document.getElementById('bizSug2');
@@ -952,7 +956,7 @@ function suggestBizEmail(){
   const b = findBiz(co);
   if(!b){ box.classList.add('hidden'); box.innerHTML = ''; return; }
   const em = document.getElementById('coEmail');
-  if(b.e && !em.value.trim()) em.value = b.e;
+  if(b.e && (!em.value.trim() || isAutoEmail(em.value))) em.value = b.e;
   box.classList.remove('hidden');
   box.innerHTML = bizLine(b) + '<br>';
   if(b.e){
